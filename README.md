@@ -1,5 +1,7 @@
 # ◈ NetRota
 
+[**NetRota’yı tarayıcıda aç ↗**](https://boran-js.github.io/NetRota/)
+
 TYT denemelerinde ders bazında net ve boş sayısını hesaplayan çevrimdışı web uygulaması.
 
 
