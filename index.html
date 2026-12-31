@@ -1,0 +1,58 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NetRota · TYT</title>
+<style>
+body{background:#101426;color:#f5f6ff;font:16px system-ui;margin:5vh auto;max-width:620px;padding:0 12px}
+header,section{padding:5%;background:#1c233b;border-radius:22px;margin:16px 0}
+header{background:linear-gradient(125deg,#5138b6,#225ab4)}
+strong{display:block;font-size:46px;margin:14px 0}
+.row{display:grid;grid-template-columns:2fr repeat(4,1fr);gap:5px;text-align:center;align-items:center;margin:14px 0;font-size:clamp(12px,3vw,16px)}
+span{text-align:left}input,button{border:0;font:inherit;border-radius:10px;padding:12px 0;width:100%;text-align:center}
+input{background:#101426;color:white;appearance:textfield}
+input::-webkit-inner-spin-button{appearance:none}
+button{background:#79efd1;color:#101426;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.45}b{color:#79efd1}p{white-space:pre-line;line-height:1.7}small{color:#cad3f4}
+</style>
+<header>◈　NetRota　 /　 TYT<strong id="score" aria-live="polite"></strong><div id="info"></div></header>
+<section><div class="row"><span>Ders</span><div>Doğru</div><div>Yanlış</div><div>Boş</div><div>Net</div></div>
+<div id="rows"></div><button id="save">Denemeyi kaydet</button></section>
+<section><b>Son 5 deneme</b><p id="past"></p><small>Net = doğru − yanlış ÷ 4 · Sonuçlar bu tarayıcıda saklanır.</small></section>
+<script>
+const get=id=>document.getElementById(id)
+const subjects=[['Türkçe',40],['Sosyal',20],['Matematik',40],['Fen',20]]
+const fmt=n=>n.toLocaleString('tr-TR')
+let total,results=[]
+try{results=JSON.parse(localStorage.getItem('netrota'))||[]}catch{}
+for(const [name,max] of subjects){
+ const row=document.createElement('div')
+ row.className='row'
+ row.innerHTML='<span>'+name+'</span>'+['doğru','yanlış'].map(k=>'<input type="number" min="0" max="'+max+'" placeholder="0" inputmode="numeric" aria-label="'+name+' '+k+'">').join('')+'<output></output><b></b>'
+ get('rows').append(row)
+}
+function calculate(){
+ total=0
+ let blanks=0,error=''
+ Array.from(get('rows').children).forEach((row,i)=>{
+  const [name,max]=subjects[i]
+  const [d,w]=Array.from(row.querySelectorAll('input'),a=>a.validity.valid?Number(a.value):NaN)
+  const ok=Number.isInteger(d+w)&&d+w<=max
+  if(!ok)error=name+' için 0 veya pozitif tam sayı gir. Toplam en fazla '+max+' olabilir.'
+  row.querySelector('output').textContent=ok?max-d-w:'—'
+  row.querySelector('b').textContent=ok?fmt(d-w/4):'—'
+  total+=d-w/4
+  blanks+=max-d-w
+ })
+ get('score').textContent=error?'—':fmt(total)+' net'
+ get('info').textContent=error||((120-blanks)+' işaretli　·　'+blanks+' boş')
+ get('save').disabled=!!error||blanks===120
+}
+function show(){get('past').textContent=results.join('\n')||'İlk denemeni kaydettiğinde burada görünecek.'}
+get('save').onclick=()=>{
+ results.unshift(new Date().toLocaleDateString('tr-TR')+'　·　'+fmt(total)+' net')
+ results=results.slice(0,5)
+ try{localStorage.setItem('netrota',JSON.stringify(results))}catch{alert('Sonuç yalnızca bu sekmede tutulacak.')}
+ get('save').disabled=true
+ show()
+}
+get('rows').oninput=calculate
+calculate()
+show()
+</script></html>
